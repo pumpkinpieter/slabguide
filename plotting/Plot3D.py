@@ -43,7 +43,7 @@ def Plot3D(*Ps, xs=None, ys=None, ymin=0, ymax=15, yref=450, xstride=6,
         print("Time taken : %.4f.\n"%(b-a))
 
     trigs = MS.trig_indices
-    basepts = MS.base_vertices
+    basepts = MS.base_vertices.astype(np.float32)
 
     if time_check:
         print('Applying Propagator to xs and ys.\n')
@@ -66,6 +66,10 @@ def Plot3D(*Ps, xs=None, ys=None, ymin=0, ymax=15, yref=450, xstride=6,
     guided = MS.create_height_array_multi_mesh_complex(gs)
     propagating = MS.create_height_array_multi_mesh_complex(ps)
     evanescent = MS.create_height_array_multi_mesh_complex(evs)
+    
+    guided = guided.astype(np.float32)
+    propagating = propagating.astype(np.float32)
+    evanescent = evanescent.astype(np.float32)
 
     if time_check:
         b = time()

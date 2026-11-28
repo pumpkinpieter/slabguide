@@ -429,7 +429,7 @@ try again.")
 
         if continuity not in ['left', 'right']:
             raise ValueError('Must have continuity = "left" or "right"')
-        idx = np.zeros_like(xs, dtype=int)
+        idx = np.zeros(len(xs), dtype=int)
 
         idx[np.where(xs <= self.Rhos[0])] = 0
         for j in range(len(self.Rhos) - 1):

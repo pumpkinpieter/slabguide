@@ -12,7 +12,7 @@ from .Plot3D import Plot3D
 from .special_plots import (plot_refractive_index, plot_points,
                             eigenvalue_plot, eigenvalue_plot_1d,
                             plot_transform)
-from .interactive import interactive_eigenvalue_plot
-from .animations import (animate_field_1d, animate_field_2d,
-                         animate_field_2d_surface,
-                         animate_propagation_constants)
+# from .interactive import interactive_eigenvalue_plot
+# from .animations import (animate_field_1d, animate_field_2d,
+#                          animate_field_2d_surface,
+#                          animate_propagation_constants)

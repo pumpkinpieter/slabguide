@@ -325,7 +325,7 @@ class ThreeJSMeshSaver():
         """
 
         Base = np.array([self.Xs, self.Ys, np.zeros_like(self.Xs)],
-                        dtype=np.float32)
+                        dtype=np.float64)
         base_vertices = Base.transpose(1, 2, 0).reshape((self.L, 3))
         return base_vertices
 
@@ -350,16 +350,16 @@ class ThreeJSMeshSaver():
     def create_height_array_from_complex(self, heights):
         '''Get data for height from complex ys input (needs to be formatted as
         list: [ys[0].real, ys[0].imag, ys[1].real, ys[1].imag, ... ].'''
-        Heights = np.array([heights.real, heights.imag], dtype=np.float32)
+        Heights = np.array([heights.real, heights.imag], dtype=np.float64)
         result = Heights.transpose(1, 2, 0).reshape((self.L, 2))
         return result
     
     def create_height_array_multi_mesh(self, ys, part='real'):
         '''Create array of data for multiple meshes at once. '''
         if part == 'real':
-            data = np.array(ys.real,  dtype=np.float32)
+            data = np.array(ys.real,  dtype=np.float64)
         elif part == 'imag':
-            data = np.array(ys.imag,  dtype=np.float32)
+            data = np.array(ys.imag,  dtype=np.float64)
         else:
             raise ValueError('Part must be real or imag.')
         if len(ys.shape) == 2:
@@ -371,10 +371,10 @@ class ThreeJSMeshSaver():
         heights = data.transpose(0,2,1).reshape((Nmesh, ys.shape[-2] * ys.shape[-1]))
         return heights
 
-    def create_height_array_multi_mesh_complex(self, ys, reduce_dims=True):
-        '''Same as create_height_array_mulit_mesh but now saves into shape (Nm, 2*L) where
-        L = Nx * Nz, so that we can save all of complex number at once not just real or imag
-        part.'''
+    def create_height_array_multi_mesh_complex(self, ys):
+        '''Same as create_height_array_mulit_mesh but now saves into shape 
+        (Nm, 2*L) where= L = Nx * Nz, so that we can save all of complex
+        number at once not just real or imaginary part.'''
         if len(ys.shape) == 2:
             Nmesh = 1
         elif len(ys.shape) == 3:
@@ -383,36 +383,39 @@ class ThreeJSMeshSaver():
             raise ValueError('ys must have dimension 2 or 3')
 
         Ngridpoints = ys.shape[-2] * ys.shape[-1]
-        data = np.array([ys.real, ys.imag], dtype=np.float32)
+        data = np.array([ys.real, ys.imag], dtype=np.float64)
         result = data.transpose(1, 2, 3, 0).reshape((Nmesh, Ngridpoints * 2))
-        if reduce_dims:
-            result = np.squeeze(result)
         return result
 
     def save_as_json(self, filepath, array):
         with open(filepath + '.json', 'w') as outfile:
-            json.dump(array.flatten().tolist(), outfile, separators=(',', ':'),
-                      sort_keys=True, indent=4)
+            json.dump(array.flatten().tolist(), outfile, separators=(',', ':'))
 
     def save_trig_indices_as_json(self, filepath):
         self.save_as_json(filepath, self.trig_indices)
 
-    def save_base_vertices_as_json(self, filepath):
-        self.save_as_json(filepath, self.base_vertices)
+    def save_base_vertices_as_json(self, filepath, rounding=None):
+        verts = self.base_vertices
+        if rounding is not None:
+            verts = np.round(verts, rounding)
+        self.save_as_json(filepath, verts)
 
-    def save_heights_as_json(self, filepath, heights):
+    def save_heights_as_json(self, filepath, heights, rounding=None):
         heights_array = self.create_height_array_from_complex(heights)
+        if rounding is not None:
+            heights_array = np.round(heights_array, rounding)
         self.save_as_json(filepath, heights_array)
 
-    def save_values_as_json(self, filepath, vals):
+    def save_values_as_json(self, filepath, vals, rounding=None):
+        if rounding is not None:
+            vals = np.round(vals, rounding)
         with open(filepath + '.json', 'w') as outfile:
-            json.dump(vals.tolist(), outfile, separators=(',', ':'),
-                      sort_keys=True, indent=4)
+            json.dump(vals.tolist(), outfile, separators=(',', ':'))
             
     def save_heights_as_json_not_flat_complex(self, filepath, ys,
-                                              reduce_dims=True):
-        rd = reduce_dims
-        heights= self.create_height_array_multi_mesh_complex(ys,reduce_dims=rd)
+                                              rounding=None):
+        heights= self.create_height_array_multi_mesh_complex(ys)
+        if rounding is not None:
+            heights = np.round(heights, rounding)
         with open(filepath + '.json', 'w') as outfile:
-            json.dump(heights.tolist(), outfile, separators=(',', ':'),
-                      sort_keys=True, indent=4)  
+            json.dump(heights.tolist(), outfile, separators=(',', ':'))  

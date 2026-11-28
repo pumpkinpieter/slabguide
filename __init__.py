@@ -1,5 +1,5 @@
 __all__ = ["Slab", "Propagator", 
-           # "Field", 
+           "Field", 
            # "get_guided_propagation_constants",
            # "get_guided_modes", "get_leaky_propagation_constants",
            # "get_leaky_modes",
@@ -22,7 +22,7 @@ __all__ = ["Slab", "Propagator",
 
 from .slab import Slab
 from .propagator import Propagator
-# from .fields import Field
+from .fields import Field
 # from .modefinding import (get_guided_propagation_constants, get_guided_modes,
 #                           get_leaky_propagation_constants, get_leaky_modes)
 # from .normalizers import EigvecMethod, OurMethod, PaperMethod

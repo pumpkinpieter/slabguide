@@ -138,26 +138,22 @@ when providing input field f0.")
 
         # Define Field type callable attributes
         def Propagating(xs, zs=np.array([0]), method="simpsons"):
-            return self(xs, zs=zs, method="simpsons",
-                        portion='propagating')
+            return self(xs, zs=zs, method="simpsons", portion='propagating')
 
         self.Propagating = Field(Propagating)
 
         def Evanescent(xs, zs=np.array([0]), method="simpsons"):
-            return self(xs, zs=zs, method="simpsons",
-                        portion='evanescent')
+            return self(xs, zs=zs, method="simpsons", portion='evanescent')
 
         self.Evanescent = Field(Evanescent)
 
         def Radiation(xs, zs=np.array([0]), method="simpsons"):
-            return self(xs, zs=zs, method="simpsons",
-                        portion='radiation')
+            return self(xs, zs=zs, method="simpsons", portion='radiation')
 
         self.Radiation = Field(Radiation)
 
         def SDP(xs, zs=np.array([0]), method="simpsons"):
-            return self(xs, zs=zs, method="simpsons",
-                        portion='sdp')
+            return self(xs, zs=zs, method="simpsons", portion='sdp')
 
         self.SDP = Field(SDP)
 
@@ -753,7 +749,8 @@ spaced spaced intervals.")
         ys: complex or complex array
             Field strengths at input xs and ys.
         """
-        result = 0
+        result = np.zeros((len(np.atleast_1d(zs)), len(np.atleast_1d(xs))),
+                          dtype=complex)
 
         if portion == 'radiation' or portion == 'full':
             contours = self.contours

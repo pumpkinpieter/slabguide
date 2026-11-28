@@ -472,7 +472,7 @@ function render({ model, el }) {
     }
 
     let gridline_material = new LineMaterial({
-        linewidth: 1.,
+        linewidth: .5,
         vertexColors: true,
     });
 
@@ -894,36 +894,39 @@ function render({ model, el }) {
         evanescent_on: true,
     };
 
-    fieldFolder
-        .add(uniforms.mesh_number, 'value', 0, Nmesh - 1, 1)
-        .name('mesh index')
-        .listen()
-        .onChange((value) => {
-            if (meshParams.meshVisible) {
-                mesh.visible = false;
-            };
-            uniforms.mesh_number.value = value;
-            // uniforms.frequency.value = value;
-            // const index = argTarget(frequencies, value);
-            mesh = meshes[value];
-            if (meshParams.meshVisible) {
-                mesh.visible = true;
-            }
-            if (viewParams.gridlines_visible.value) {
-                current_lgls.visible = false;
-                current_tvgls.visible = false;
-                current_lgls = lgls[value];
-                current_tvgls = tvgls[value];
-                current_lgls.visible = true;
-                current_tvgls.visible = true;
-            }
-            else {
-                current_lgls = lgls[value];
-                current_tvgls = tvgls[value];
-                current_lgls.visible = false;
-                current_tvgls.visible = false;
-            }
-        });
+    if (Nmesh>1){
+    
+        fieldFolder
+            .add(uniforms.mesh_number, 'value', 0, Nmesh - 1, 1)
+            .name('mesh index')
+            .listen()
+            .onChange((value) => {
+                if (meshParams.meshVisible) {
+                    mesh.visible = false;
+                };
+                uniforms.mesh_number.value = value;
+                // uniforms.frequency.value = value;
+                // const index = argTarget(frequencies, value);
+                mesh = meshes[value];
+                if (meshParams.meshVisible) {
+                    mesh.visible = true;
+                }
+                if (viewParams.gridlines_visible.value) {
+                    current_lgls.visible = false;
+                    current_tvgls.visible = false;
+                    current_lgls = lgls[value];
+                    current_tvgls = tvgls[value];
+                    current_lgls.visible = true;
+                    current_tvgls.visible = true;
+                }
+                else {
+                    current_lgls = lgls[value];
+                    current_tvgls = tvgls[value];
+                    current_lgls.visible = false;
+                    current_tvgls.visible = false;
+                }
+            });
+    }
 
     const componentsFolder = fieldFolder.addFolder("Components")
     componentsFolder
@@ -1102,15 +1105,12 @@ function render({ model, el }) {
         });
 
     const grid_params = {
-        'line width': .7,
         'x step': base_x0step,
         'y step': base_y0step,
     };
-    gridAppearenceFolder.add(grid_params, 'line width', .01, 10)
-        .onChange(function (val) {
-            gridline_material.linewidth = val;
-        });
-    gridAppearenceFolder.add(gridline_material.uniforms.gridlinescale, 'value', .01, 1).name('shade')
+    console.log(gridline_material.uniforms);
+    gridAppearenceFolder.add(gridline_material.uniforms.linewidth, 'value', 0, 4).name('line width');
+    gridAppearenceFolder.add(gridline_material.uniforms.gridlinescale, 'value', .01, 1).name('shade');
 
     gridAppearenceFolder.add(grid_params, 'x step', 1, 20)
         .step(1)
